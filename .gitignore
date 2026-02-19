@@ -1,0 +1,28 @@
+## Ignore build results
+bin/
+obj/
+
+## Ignore Visual Studio files
+.vs/
+*.user
+*.suo
+
+## Ignore Rider
+.idea/
+
+## Ignore logs
+*.log
+
+## Ignore OS files
+.DS_Store
+Thumbs.db
+
+## Ignore publish output
+publish/
+
+## Ignore appsettings secrets
+appsettings.*.json
+!appsettings.json
+
+## Ignore node modules (if using frontend)
+node_modules/

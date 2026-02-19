@@ -1,0 +1,6 @@
+@OutDoorMedia.API_HostAddress = http://localhost:5116
+
+GET {{OutDoorMedia.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
