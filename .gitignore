@@ -26,3 +26,4 @@ appsettings.*.json
 
 ## Ignore node modules (if using frontend)
 node_modules/
+.next/
