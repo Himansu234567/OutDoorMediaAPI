@@ -96,6 +96,39 @@ namespace OutDoorMedia.Repository.Repositories.Repository
             }
         }
 
+        public async Task<SamvadLoginResponse> NPUsrLogin(NPUsrLoginRequest user)
+        {
+            try
+            {
+                var parameters = new DynamicParameters();
+                parameters.Add("@puserid", user.userid);
+                parameters.Add("@pusrpwd", user.usrpassword);
+                parameters.Add("@device_token", user.device_token);
+                
+
+
+
+                using var db = Connection;
+
+                return await db.QueryFirstOrDefaultAsync<SamvadLoginResponse>(
+                    "NPlogin",
+                    parameters,
+                    commandType: CommandType.StoredProcedure
+                );
+            }
+            catch (Exception ex)
+            {
+                //WriteConnectionStringError(
+                //    ex,
+                //    nameof(usrLogin),
+                //    "Repository/LoginRepository",
+                //    _connectionString
+                //);
+
+                throw; // rethrow for controller to handle
+            }
+        }
+
         public async Task<string> GetUserMenuHtmlAsync(string userId, string userTypeCd)
         {
             try
@@ -334,6 +367,25 @@ namespace OutDoorMedia.Repository.Repositories.Repository
                 );
 
                 return result;
+            }
+        }
+
+
+        public async Task<IEnumerable<LoginTypeDto>> GetAllLoginTypeAsync()
+        {
+            try
+            {
+
+                var result = await Connection.QueryAsync<LoginTypeDto>(
+                    "GetAllLoginType",
+                    commandType: CommandType.StoredProcedure
+                );
+
+                return result;
+            }
+            catch (Exception)
+            {
+                throw;
             }
         }
     }

@@ -63,6 +63,89 @@ namespace OutDoorMedia.API.Controllers
                         userstatus = response.userstatus,
                         token = token, // ✅ include token
                         loginpath = response.loginpath,
+                        section_cd=response.section_cd,
+                        message = "Login successful"
+                    };
+
+                    return Ok(new
+                    {
+                        result = new[] { result },
+                        status = 200,
+                        message = "Login successfully."
+                    });
+                }
+
+                // For invalid credentials, still return same structure
+                var failure = new
+                {
+                    status = false,
+                    userid = string.Empty,
+                    username = string.Empty,
+                    usertypecode = string.Empty,
+                    loginusertypecode = string.Empty,
+                    loginusertypeid = string.Empty,
+                    loginusertypename = string.Empty,
+                    userstatus = string.Empty,
+                    token = string.Empty, // ✅ include token
+                    loginpath = string.Empty,
+                    message = "Invalid credentials"
+                };
+
+                return Ok(new
+                {
+                    result = new[] { failure },
+                    status = 500,
+                    message = "Invalid credentials"
+                });
+            }
+
+            catch (Exception ex)
+            {
+                //_errorLog.WriteError(
+                //    ex,
+                //    nameof(USRLogin),
+                //    $"{ControllerContext.RouteData.Values["controller"]}/{ControllerContext.RouteData.Values["action"]}"
+                //);
+
+                return StatusCode(500, "An error occurred during login.");
+            }
+
+        }
+
+
+        [AllowAnonymous]
+        [HttpPost("masterlogin")]
+        [ProducesResponseType(typeof(APIResponsed<SamvadLoginResponse>), 200)]
+        public async Task<IActionResult> NPUSRLogin([FromBody] NPUsrLoginRequest user)
+        {
+            try
+            {
+                string pwd = user.usrpassword;
+                user.usrpassword = Md5Encryption.Sha256Encryption(pwd);
+
+
+
+                SamvadLoginResponse response = await _loginRepository.NPUsrLogin(user);
+
+                if (response != null)
+                {
+
+                    // ✅ Generate JWT token for this user
+                    var token = "";//GenerateJwtTokenSamvad(response);
+
+
+                    var result = new
+                    {
+                        status = true,
+                        userid = response.userid,
+                        username = response.loginusername,
+                        usertypecode = response.usertypecode,
+                        loginusertypecode = response.loginusertypecd,
+                        loginusertypeid = response.loginusertypeid,
+                        loginusertypename = response.loginusertypename,
+                        userstatus = response.userstatus,
+                        token = token, // ✅ include token
+                        loginpath = response.loginpath,
 
                         message = "Login successful"
                     };
@@ -321,7 +404,8 @@ namespace OutDoorMedia.API.Controllers
                         usertypecode = response.usertypecode,
                        // loginusertypecode = response.loginusertypecd,
                         //loginusertypeid = response.loginusertypeid,
-                        //loginusertypename = response.loginusertypename,
+                        loginusertypename = response.loginusertypename,
+                        agency_id=response.agency_id,
                         userstatus = response.userstatus,
                         token = token, // ✅ include token
                         //loginpath = response.loginpath,
@@ -347,6 +431,7 @@ namespace OutDoorMedia.API.Controllers
                     loginusertypecode = string.Empty,
                     loginusertypeid = string.Empty,
                     loginusertypename = string.Empty,
+                    agency_id = string.Empty,
                     userstatus = string.Empty,
                     token = string.Empty, // ✅ include token
                     loginpath = string.Empty,
@@ -392,6 +477,24 @@ namespace OutDoorMedia.API.Controllers
             }
 
             return Ok(result);
+        }
+
+        [HttpGet("getalllogintype")]
+        public async Task<IActionResult> GetAllLoginType()
+        {
+            try
+            {
+                var result = await _loginRepository.GetAllLoginTypeAsync();
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    error = ex.Message
+                });
+            }
         }
     }
 }

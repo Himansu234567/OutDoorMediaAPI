@@ -25,7 +25,7 @@ namespace OutDoorMedia.Model.Entities.Master
         public bool IsActive { get; set; }
 
         /* 🔥 SERVICES */
-        public List<int> ServiceIds { get; set; } = new();
+        public List<string> ServiceIds { get; set; } = new();
 
         /* Audit */
         public int ModifiedByUserId { get; set; }
@@ -54,7 +54,7 @@ namespace OutDoorMedia.Model.Entities.Master
         public bool IsActive { get; set; }
 
         /* 🔥 SERVICES */
-        public List<int> ServiceIds { get; set; } = new();
+        public List<string> ServiceIds { get; set; } = new();
 
         /* Audit */
         public int CreatedByUserId { get; set; }
@@ -122,7 +122,7 @@ namespace OutDoorMedia.Model.Entities.Master
         public TimeSpan? StartTime { get; set; }
         public TimeSpan? EndTime { get; set; }
 
-        public int CreatedByUserId { get; set; }
+        public string? CreatedByUserId { get; set; }
         public string? CreatedByUserName { get; set; }
         public string? CreatedByUserTypeCd { get; set; }
         public string? CreatedByUserTypeName { get; set; }
@@ -162,7 +162,7 @@ namespace OutDoorMedia.Model.Entities.Master
         public TimeSpan? EndTime { get; set; }
 
         /* MODIFIED AUDIT */
-        public int ModifiedByUserId { get; set; }
+        public string? ModifiedByUserId { get; set; }
         public string? ModifiedByUserName { get; set; }
         public string? ModifiedByUserTypeCd { get; set; }
         public string? ModifiedByUserTypeName { get; set; }
@@ -193,6 +193,7 @@ namespace OutDoorMedia.Model.Entities.Master
         public DateTime? CreatedDate { get; set; }
         public string? DisplayBoardNo { get; set; }
         public string? MediaType { get; set; }
+        public string? DisplayBoardSpecification { get; set; }
         public decimal RatePerMonth { get; set; }
 
         public bool IsAvailable { get; set; }
@@ -210,10 +211,11 @@ namespace OutDoorMedia.Model.Entities.Master
 
     public class LedVehicleCreateDTO
     {
-        public int AgencyId { get; set; }
+        public int? AgencyId { get; set; }
+        public string? AgencyName { get; set; }
 
-        public string VehicleNo { get; set; }
-        public string OwnerName { get; set; }
+        public string? VehicleNo { get; set; }
+        public string? OwnerName { get; set; }
 
         public DateTime? FitnessUpto { get; set; }
         public DateTime? InsuranceUpto { get; set; }
@@ -227,8 +229,9 @@ namespace OutDoorMedia.Model.Entities.Master
         public IFormFile? InsuranceFile { get; set; }
         public string? InsurancePath { get; set; }
 
-        public int CreatedBy { get; set; }
+        public string? CreatedBy { get; set; }
         public string? CreatedIpAddress { get; set; }
+        public string? Specification { get; set; }
     }
 
     public class BusPrintingCreateDTO
@@ -257,11 +260,11 @@ namespace OutDoorMedia.Model.Entities.Master
 
     public class LedVehicleUpdateDTO
     {
-        public int VehicleId { get; set; }
-        public int AgencyId { get; set; }
+        public int? VehicleId { get; set; }
+        public int? AgencyId { get; set; }
 
-        public string VehicleNo { get; set; }
-        public string OwnerName { get; set; }
+        public string? VehicleNo { get; set; }
+        public string? OwnerName { get; set; }
 
         public DateTime? FitnessUpto { get; set; }
         public DateTime? InsuranceUpto { get; set; }
@@ -277,8 +280,10 @@ namespace OutDoorMedia.Model.Entities.Master
 
         public bool? IsActive { get; set; }
 
-        public int ModifiedBy { get; set; }
+        public int? ModifiedBy { get; set; }
+
         public string? ModifiedIpAddress { get; set; }
+        public string? Specification { get; set; }
     }
 
 

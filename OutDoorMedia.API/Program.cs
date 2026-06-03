@@ -24,8 +24,11 @@
 
 
 
+using OutDoorMedia.API.Services;
+using Hangfire;
 using Microsoft.OpenApi.Models;
 using OutDoorMedia.API.Helpers;
+using OutDoorMedia.API.Service;
 using OutDoorMedia.Repository.Container;
 using OutDoorMedia.Repository.Factory;
 using OutDoorMedia.Repository.Repositories.Interfaces;
@@ -78,7 +81,10 @@ builder.Services.AddCustomContainer(builder.Configuration);
 //    app.MapOpenApi();
 //}
 
-builder.Services.AddOpenApi();
+//builder.Services.AddOpenApi();
+//builder.Services.AddEndpointsApiExplorer();
+//builder.Services.AddSwaggerGen();
+
 // 🆕 --- START: Updated Swagger Section ---
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
@@ -137,6 +143,24 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 builder.Services.AddSingleton<ErrorLog>();
+builder.Services.AddHttpClient();
+
+// Hangfire
+builder.Services.AddHangfire(x =>
+    x.UseSqlServerStorage(
+        builder.Configuration.GetConnectionString("DBconnectionOutDoorMedia")
+    ));
+
+builder.Services.AddHangfireServer();
+
+// Firebase
+builder.Services.AddScoped<FirebaseAccessTokenService>();
+builder.Services.AddScoped<FirebaseNotificationService>();
+
+
+builder.Services.AddScoped<NotificationService>();
+builder.Services.AddScoped<JobRunner>();
+
 var app = builder.Build();
 
 //// ✅ Swagger middleware
@@ -152,6 +176,7 @@ var app = builder.Build();
 
 app.UseStaticFiles();
 app.UseRouting();
+app.UseHangfireDashboard();
 
 // 🧩 Modified: Enable Swagger in all environments (simplified)
 app.UseSwagger();
@@ -177,6 +202,16 @@ catch (ReflectionTypeLoadException ex)
         Console.WriteLine(loaderEx?.StackTrace);
     }
     throw;
+}
+try
+{
+    using var scope = app.Services.CreateScope();
+    var ns = scope.ServiceProvider.GetRequiredService<NotificationService>();
+    Console.WriteLine("✅ NotificationService resolved OK");
+}
+catch (Exception ex)
+{
+    Console.WriteLine("❌ DI ERROR: " + ex.ToString());
 }
 
 app.Run();

@@ -256,4 +256,21 @@ namespace OutDoorMedia.Model.Entities.NewsPaperModel
         public int NpNewsCd { get; set; }
         public string RejectByUserId { get; set; } = string.Empty;
     }
+    public class PrintRoResponseDTO
+    {
+        public string WorkOrder { get; set; }  // JSON string
+    }
+    public class BulkRoNotificationRequest
+    {
+        //public int roId { get; set; }
+        public List<string> npCdList { get; set; }
+        public string title { get; set; }
+        public string body { get; set; }
+        //public string type { get; set; }
+    }
+    public class UserDeviceModel
+    {
+        public string user_id { get; set; }
+        public string device_token { get; set; }
+    }
 }

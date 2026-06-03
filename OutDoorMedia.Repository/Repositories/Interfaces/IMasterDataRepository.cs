@@ -10,7 +10,7 @@ namespace OutDoorMedia.Repository.Repositories.Interfaces
     public interface IMasterDataRepository
     {
         Task<List<Districtmodel>> GetDistrictname();
-        Task<List<ServiceTypeModel>> GetServiceType();
+        Task<List<ServiceTypeModel>> GetServiceType(string avak_cate_id);
         Task<List<Statemodel>> GetStatename();
 
         Task<int> InsertAgency(AgencyCreateDTO dto);
@@ -46,10 +46,11 @@ namespace OutDoorMedia.Repository.Repositories.Interfaces
 
         Task<IEnumerable<dynamic>> GetAllLedVehicles(List<int>? agencyIds = null);
         Task<IEnumerable<dynamic>> GetAllBuses();
+        Task<IEnumerable<dynamic>> GetAllBusTypes();
         Task<dynamic> GetBusById(int busId);
         Task<dynamic> GetLedVehicleById(int vehicleId);
 
-        Task<IEnumerable<dynamic>> GetAgenciesByService(int serviceId);
+        Task<IEnumerable<dynamic>> GetAgenciesByService(string serviceId);
 
         Task<int> SaveFinancialYear(FinancialYearDTO dto);
         Task<IEnumerable<FinancialYearDTO>> GetFinancialYears();
@@ -78,7 +79,7 @@ namespace OutDoorMedia.Repository.Repositories.Interfaces
 
         Task<int> InsertAdvtCaption(AdvtCaptionCreateDTO dto);
         Task<int> UpdateAdvtCaption(AdvtCaptionUpdateDTO dto);
-        Task<IEnumerable<dynamic>> GetAllAdvtCaptions();
+        Task<IEnumerable<dynamic>> GetAllAdvtCaptions(string? allowedRefCateId = null);
         Task<dynamic> GetAdvtCaptionByCd(string captionCd);
         Task<int> DeleteAdvtCaption(string captionCd, string ipAddress);
 

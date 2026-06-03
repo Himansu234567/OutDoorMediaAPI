@@ -14,6 +14,12 @@ namespace OutDoorMedia.Model.Entities.LoginModel
         public string? usertypecode { get; set; }
         public string? usertypeid { get; set; }
     }
+    public class NPUsrLoginRequest
+    {
+        public string? userid { get; set; }
+        public string? usrpassword { get; set; }
+        public string? device_token { get; set; }
+    }
 
     public class AgencyLoginRequestonlyLogin
     {
@@ -34,6 +40,7 @@ namespace OutDoorMedia.Model.Entities.LoginModel
         public string? loginusertypename { get; set; }
         public string? loginusername { get; set; }
         public string? loginpath { get; set; }
+        public string? section_cd { get; set; }
         public int? userstatus { get; set; }
     }
 
@@ -50,6 +57,7 @@ namespace OutDoorMedia.Model.Entities.LoginModel
         public string? loginusername { get; set; }
         public string? loginpath { get; set; }
         public int? userstatus { get; set; }
+        public int? agency_id { get; set; }
     }
     public class AgencyLoginRequest
     {

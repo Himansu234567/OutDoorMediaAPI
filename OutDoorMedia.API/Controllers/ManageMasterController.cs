@@ -8,6 +8,7 @@ using OutDoorMedia.Repository.Repositories.Interfaces;
 using OutDoorMedia.Repository.Repositories.Repository;
 using System.Data.SqlClient;
 using System.Security.Claims;
+using Microsoft.Data.SqlClient;
 
 namespace OutDoorMedia.API.Controllers
 {
@@ -73,11 +74,11 @@ namespace OutDoorMedia.API.Controllers
         [HttpGet]
         [Route("getservicetype")]
         [ProducesResponseType(typeof(APIResponsed<List<ServiceTypeModel>>), 200)]
-        public async Task<IActionResult> GetServiceType()
+        public async Task<IActionResult> GetServiceType(string avak_cate_id)
         {
             try
             {
-                var Districtsnames = await _imasterDataRepository.GetServiceType();
+                var Districtsnames = await _imasterDataRepository.GetServiceType(avak_cate_id);
 
                 var response = new APIResponsed<List<ServiceTypeModel>>
                 {
@@ -295,7 +296,7 @@ namespace OutDoorMedia.API.Controllers
 
 
         [HttpGet("getagencybyserviceid/{serviceId}")]
-        public async Task<IActionResult> GetAgencyByService(int serviceId)
+        public async Task<IActionResult> GetAgencyByService(string serviceId)
         {
             try
             {
@@ -529,7 +530,7 @@ namespace OutDoorMedia.API.Controllers
 
 
         //[Authorize]
-        [HttpGet("getalldisplayboards")]
+        [HttpPost("getalldisplayboards")]
         public async Task<IActionResult> GetAllDisplayBoards([FromBody] AgencyFilter filter)
         {
             try
@@ -566,6 +567,7 @@ namespace OutDoorMedia.API.Controllers
                         db.RatePerMonth,
                         db.ValidityFrom,
                         db.ValidityTo,
+                        db.DisplayBoardSpecification,
 
                         Imagepath = string.IsNullOrEmpty(db.PhotoPath)
                             ? null
@@ -677,6 +679,23 @@ namespace OutDoorMedia.API.Controllers
             }
 
             var id = await _imasterDataRepository.InsertLedVehicle(dto);
+
+            //return Ok(new
+            //{
+            //    status = 200,
+            //    result = id,
+            //    message = "Vehicle added successfully"
+            //});
+
+            if (id == -1)
+            {
+                return Conflict(new
+                {
+                    status = 409,
+                    result = id,
+                    message = "Vehicle number already exists"
+                });
+            }
 
             return Ok(new
             {
@@ -1011,9 +1030,9 @@ namespace OutDoorMedia.API.Controllers
         }
 
         [HttpGet("getallAdvtCaptions")]
-        public async Task<IActionResult> GetAllAdvtCaptions()
+        public async Task<IActionResult> GetAllAdvtCaptions(string? allowedRefCateId = null)
         {
-            var list = await _imasterDataRepository.GetAllAdvtCaptions();
+            var list = await _imasterDataRepository.GetAllAdvtCaptions(allowedRefCateId);
             return Ok(new { status = 200, result = list });
         }
 
@@ -1983,11 +2002,64 @@ namespace OutDoorMedia.API.Controllers
         }
 
         /* ================= GET ALL ================= */
+        //[HttpGet("get-all-bus")]
+        //public async Task<IActionResult> GetAllBus()
+        //{
+        //    var list = await _imasterDataRepository.GetAllBuses();   
+        //    return Ok(new { status = 200, result = list });
+        //}
+
+
+        [HttpGet("get-bus-types")]
+        public async Task<IActionResult> GetAllBusTypes()
+        {
+            try
+            {
+                var result = await _imasterDataRepository.GetAllBusTypes();
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+               // _logger.LogError(ex, "Error fetching bus types");
+
+                return StatusCode(500, new
+                {
+                    message = "Internal Server Error"
+                });
+            }
+        }
+
+
         [HttpGet("get-all-bus")]
         public async Task<IActionResult> GetAllBus()
         {
-            var list = await _imasterDataRepository.GetAllBuses();
-            return Ok(new { status = 200, result = list });
+            try
+            {
+                var result = await _imasterDataRepository.GetAllBuses();
+
+                if (result == null || !result.Any())
+                    return NotFound(new { message = "No Bus records found." });
+
+                return Ok(result);
+            }
+            catch (SqlException ex)
+            {
+                // Database specific error
+                return StatusCode(500, new
+                {
+                    message = "Database error occurred.",
+                    error = ex.Message
+                });
+            }
+            catch (Exception ex)
+            {
+                // General error
+                return StatusCode(500, new
+                {
+                    message = "Something went wrong.",
+                    error = ex.Message
+                });
+            }
         }
 
         /* ================= GET BY ID ================= */

@@ -41,12 +41,13 @@ namespace OutDoorMedia.Repository.Repositories.Repository
                 throw;
             }
         }
-        public async Task<List<ServiceTypeModel>> GetServiceType()
+        public async Task<List<ServiceTypeModel>> GetServiceType(string avak_cate_id)
         {
             try
             {
                 DynamicParameters dynamicParameters = new DynamicParameters();
                 dynamicParameters.Add("@p_action", "SE");
+                dynamicParameters.Add("@avak_cate_id",  avak_cate_id);
 
                 var districts = await Connection.QueryAsync<ServiceTypeModel>(
                     "GetActiveDistricts",
@@ -167,10 +168,10 @@ namespace OutDoorMedia.Repository.Repositories.Repository
 
 
 
-        private DataTable CreateServiceIdTable(List<int> serviceIds)
+        private DataTable CreateServiceIdTable(List<string> serviceIds)
         {
             var table = new DataTable();
-            table.Columns.Add("ServiceId", typeof(int));
+            table.Columns.Add("ServiceId", typeof(string));
 
             foreach (var id in serviceIds)
                 table.Rows.Add(id);
@@ -409,6 +410,8 @@ namespace OutDoorMedia.Repository.Repositories.Repository
             var dp = new DynamicParameters();
             dp.Add("@p_action", "INS");
             dp.Add("@AgencyId", dto.AgencyId);
+            dp.Add("@AgencyName", dto.AgencyName);
+
             dp.Add("@VehicleNo", dto.VehicleNo);
             dp.Add("@OwnerName", dto.OwnerName);
             dp.Add("@RcPhotoPath", dto.RcPhotoPath);
@@ -418,6 +421,7 @@ namespace OutDoorMedia.Repository.Repositories.Repository
             dp.Add("@InsuranceUpto", dto.InsuranceUpto);
             dp.Add("@UserId", dto.CreatedBy);
             dp.Add("@IpAddress", dto.CreatedIpAddress);
+            dp.Add("@Specification", dto.Specification);
 
             return await Connection.ExecuteScalarAsync<int>(
                 "Sp_ManageLedMountedVehicle", dp, commandType: CommandType.StoredProcedure);
@@ -459,6 +463,7 @@ namespace OutDoorMedia.Repository.Repositories.Repository
             dp.Add("@IsActive", dto.IsActive);
             dp.Add("@UserId", dto.ModifiedBy);
             dp.Add("@IpAddress", dto.ModifiedIpAddress);
+            dp.Add("@Specification", dto.Specification);
 
             return await Connection.ExecuteScalarAsync<int>(
                 "Sp_ManageLedMountedVehicle", dp, commandType: CommandType.StoredProcedure);
@@ -494,16 +499,41 @@ namespace OutDoorMedia.Repository.Repositories.Repository
         //        new { p_action = "GETALL" , AgencyId =agencyid},
         //        commandType: CommandType.StoredProcedure);
         //}
-        
+
+
+        //public async Task<IEnumerable<dynamic>> GetAllBuses()
+        //{
+        //    return await Connection.QueryAsync(
+        //        "Sp_ManageBusPrinting",  
+        //        new { p_action = "GETALL" },
+        //        commandType: CommandType.StoredProcedure);
+        //}
 
         public async Task<IEnumerable<dynamic>> GetAllBuses()
         {
-            return await Connection.QueryAsync(
-                "Sp_ManageBusPrinting",
-                new { p_action = "GETALL" },
-                commandType: CommandType.StoredProcedure);
+            try
+            {
+                return await Connection.QueryAsync(
+                    "Sp_ManageBusPrinting",
+                    new { p_action = "GETALL" },
+                    commandType: CommandType.StoredProcedure
+                );
+            }
+            catch (Exception ex)
+            {
+                // Optional: log here if you want
+                // _logger.LogError(ex, "Error in GetAllBuses");
+
+                throw; // Important → send error to controller
+            }
         }
-        
+        public async Task<IEnumerable<dynamic>> GetAllBusTypes()
+        {
+            return await Connection.QueryAsync(
+                "sp_GetAllBusTypes",
+                commandType: CommandType.StoredProcedure
+            );
+        }
 
         public async Task<dynamic> GetLedVehicleById(int vehicleId)
         {
@@ -523,7 +553,7 @@ namespace OutDoorMedia.Repository.Repositories.Repository
 
 
 
-        public async Task<IEnumerable<dynamic>> GetAgenciesByService(int serviceId)
+        public async Task<IEnumerable<dynamic>> GetAgenciesByService(string serviceId)
         {
             DynamicParameters dp = new DynamicParameters();
             dp.Add("@ServiceId", serviceId);
@@ -819,10 +849,11 @@ namespace OutDoorMedia.Repository.Repositories.Repository
                 commandType: CommandType.StoredProcedure);
         }
 
-        public async Task<IEnumerable<dynamic>> GetAllAdvtCaptions()
+        public async Task<IEnumerable<dynamic>> GetAllAdvtCaptions(string? allowedRefCateId = null)
         {
             var dp = new DynamicParameters();
             dp.Add("@p_action", "SELECT_ALL");
+            dp.Add("@allowed_ref_cate_id", allowedRefCateId);
 
             return await Connection.QueryAsync<dynamic>(
                 "SP_ManageAdvtCaption",
